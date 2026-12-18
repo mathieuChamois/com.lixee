@@ -15,6 +15,10 @@
   "capabilities": [
     "meter_water",
     "measure_pulses",
+    "measure_daily_cost_capability",
+    "measure_yesterday_cost_capability",
+    "measure_month_cost_capability",
+    "measure_last_month_cost_capability",
     "measure_temperature",
     "measure_battery"
   ],

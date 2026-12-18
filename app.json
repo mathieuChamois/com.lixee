@@ -76,6 +76,10 @@
       "capabilities": [
         "meter_water",
         "measure_pulses",
+        "measure_daily_cost_capability",
+        "measure_yesterday_cost_capability",
+        "measure_month_cost_capability",
+        "measure_last_month_cost_capability",
         "measure_temperature",
         "measure_battery"
       ],
@@ -146,24 +150,150 @@
       "id": "zipulses",
       "settings": [
         {
-          "id": "pulses_per_m3",
-          "type": "number",
+          "type": "group",
           "label": {
-            "en": "Pulses per m³",
-            "fr": "Impulsions par m³",
-            "da": "Pulser pr. m³"
+            "en": "Meter",
+            "fr": "Compteur",
+            "da": "Måler"
           },
-          "value": 1000,
-          "attr": {
-            "min": 1,
-            "max": 10000000,
-            "step": 1
+          "children": [
+            {
+              "id": "meter_type",
+              "type": "dropdown",
+              "label": {
+                "en": "Meter type",
+                "fr": "Type de compteur",
+                "da": "Målertype"
+              },
+              "hint": {
+                "en": "Water: the index is shown in m³ of water. Gas: the index is shown in m³ of gas and converted to kWh with the conversion factor below. Changing the type replaces the meter tile: Flows using the previous meter must be updated.",
+                "fr": "Eau : l'index est affiché en m³ d'eau. Gaz : l'index est affiché en m³ de gaz et converti en kWh avec le facteur de conversion ci-dessous. Changer de type remplace la tuile du compteur : les Flows qui utilisent l'ancien compteur sont à mettre à jour.",
+                "da": "Vand: indekset vises i m³ vand. Gas: indekset vises i m³ gas og omregnes til kWh med omregningsfaktoren nedenfor. Ændring af typen erstatter målerfeltet: Flows, der bruger den tidligere måler, skal opdateres."
+              },
+              "value": "water",
+              "values": [
+                {
+                  "id": "water",
+                  "label": {
+                    "en": "Water",
+                    "fr": "Eau",
+                    "da": "Vand"
+                  }
+                },
+                {
+                  "id": "gas",
+                  "label": {
+                    "en": "Gas",
+                    "fr": "Gaz",
+                    "da": "Gas"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "pulses_per_m3",
+              "type": "number",
+              "label": {
+                "en": "Pulses per m³",
+                "fr": "Impulsions par m³",
+                "da": "Pulser pr. m³"
+              },
+              "value": 1000,
+              "attr": {
+                "min": 1,
+                "max": 10000000,
+                "step": 1
+              },
+              "hint": {
+                "en": "Enter the number of pulses corresponding to 1 m³. Example: 1 pulse per litre = 1000 pulses/m³; 1 pulse per 10 litres = 100 pulses/m³ (Gazpar gas meter).",
+                "fr": "Indiquez le nombre d'impulsions correspondant à 1 m³. Exemple : 1 impulsion par litre = 1000 impulsions/m³ ; 1 impulsion pour 10 litres = 100 impulsions/m³ (compteur de gaz Gazpar).",
+                "da": "Indtast hvor mange pulser der svarer til 1 m³. Eksempel: 1 puls pr. liter = 1000 pulser/m³; 1 puls pr. 10 liter = 100 pulser/m³ (Gazpar-gasmåler)."
+              }
+            },
+            {
+              "id": "gas_conversion_factor",
+              "type": "number",
+              "label": {
+                "en": "Gas conversion factor",
+                "fr": "Facteur de conversion du gaz",
+                "da": "Gas-omregningsfaktor"
+              },
+              "hint": {
+                "en": "Gas only. Energy contained in 1 m³ of gas, shown on your gas bill (usually between 11.1 and 11.4 kWh/m³ depending on season and region).",
+                "fr": "Gaz uniquement. Énergie contenue dans 1 m³ de gaz, indiquée sur votre facture de gaz (en général entre 11,1 et 11,4 kWh/m³ selon la saison et la région).",
+                "da": "Kun gas. Energien i 1 m³ gas, angivet på din gasregning (typisk mellem 11,1 og 11,4 kWh/m³ afhængigt af sæson og region)."
+              },
+              "value": 11.2,
+              "attr": {
+                "min": 0.01,
+                "max": 100,
+                "step": 0.001
+              },
+              "units": {
+                "en": "kWh/m³"
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Cost",
+            "fr": "Coût",
+            "da": "Omkostning"
           },
-          "hint": {
-            "en": "Enter the number of pulses corresponding to 1 m³. Example: 1 pulse per litre = 1000 pulses/m³; 1 pulse per 10 litres = 100 pulses/m³.",
-            "fr": "Indiquez le nombre d'impulsions correspondant à 1 m³. Exemple : 1 impulsion par litre = 1000 impulsions/m³ ; 1 impulsion pour 10 litres = 100 impulsions/m³.",
-            "da": "Indtast hvor mange pulser der svarer til 1 m³. Eksempel: 1 puls pr. liter = 1000 pulser/m³; 1 puls pr. 10 liter = 100 pulser/m³."
-          }
+          "children": [
+            {
+              "id": "price_unit",
+              "type": "number",
+              "label": {
+                "en": "Unit price",
+                "fr": "Prix unitaire",
+                "da": "Enhedspris"
+              },
+              "hint": {
+                "en": "Price VAT included, given by your supplier: per m³ for water, per kWh for gas. Leave at 0 to only count the subscription.",
+                "fr": "Prix TTC indiqué par votre fournisseur : au m³ pour l'eau, au kWh pour le gaz. Laissez 0 pour ne compter que l'abonnement.",
+                "da": "Pris inkl. moms fra din leverandør: pr. m³ for vand, pr. kWh for gas. Lad stå på 0 for kun at medregne abonnementet."
+              },
+              "value": 0,
+              "attr": {
+                "min": 0,
+                "max": 1000,
+                "step": 0.0001
+              },
+              "units": {
+                "en": "€/m³ or €/kWh",
+                "fr": "€/m³ ou €/kWh",
+                "da": "€/m³ eller €/kWh"
+              }
+            },
+            {
+              "id": "price_subscription_monthly",
+              "type": "number",
+              "label": {
+                "en": "Monthly subscription price",
+                "fr": "Prix de l'abonnement",
+                "da": "Månedligt abonnement"
+              },
+              "hint": {
+                "en": "Monthly amount of your subscription, VAT included. It is spread over the days of the current month and added to the cost of the day.",
+                "fr": "Montant mensuel TTC de votre abonnement. Il est réparti sur les jours du mois en cours et ajouté au coût du jour.",
+                "da": "Månedligt abonnementsbeløb inkl. moms. Det fordeles over dagene i den aktuelle måned og lægges til dagens omkostning."
+              },
+              "value": 0,
+              "attr": {
+                "min": 0,
+                "max": 10000,
+                "step": 0.01
+              },
+              "units": {
+                "en": "€/month",
+                "fr": "€/mois",
+                "da": "€/måned"
+              }
+            }
+          ]
         }
       ]
     },
@@ -1505,6 +1635,23 @@
       "step": 0.5,
       "insights": true,
       "icon": "/assets/meter_power.svg"
+    },
+    "gas_energy_capability": {
+      "type": "number",
+      "title": {
+        "en": "Gas energy",
+        "fr": "Énergie gaz"
+      },
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false,
+      "units": {
+        "en": "kWh"
+      },
+      "decimals": 2,
+      "min": 0,
+      "insights": true,
+      "icon": "/assets/zap.svg"
     },
     "max_apparent_power_today_capability": {
       "type": "number",

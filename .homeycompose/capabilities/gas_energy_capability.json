@@ -1,0 +1,15 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Gas energy",
+    "fr": "Énergie gaz"
+  },
+  "uiComponent": "sensor",
+  "getable": true,
+  "setable": false,
+  "units": { "en": "kWh" },
+  "decimals": 2,
+  "min": 0,
+  "insights": true,
+  "icon": "/assets/zap.svg"
+}

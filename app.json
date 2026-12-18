@@ -750,8 +750,8 @@
           "fr": "Le tarif fournisseur change"
         },
         "titleFormatted": {
-          "en": "Supplier tariff on [[device]] changed",
-          "fr": "Le tarif fournisseur de [[device]] change"
+          "en": "Supplier tariff changed",
+          "fr": "Le tarif fournisseur change"
         },
         "hint": {
           "en": "Standard mode only. Fires when the meter switches to another supplier index (NTARF).",
@@ -791,15 +791,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=zlinky_tic"
-          },
-          {
-            "name": "device",
-            "type": "device",
-            "filter": "driver_id=zlinky_tic",
-            "title": {
-              "en": "Device",
-              "fr": "Appareil"
-            }
           }
         ]
       },
@@ -846,23 +837,14 @@
           "fr": "La période devient ..."
         },
         "titleFormatted": {
-          "en": "Period on [[device]] became [[target]]",
-          "fr": "La période sur [[device]] devient [[target]]"
+          "en": "Period became [[target]]",
+          "fr": "La période devient [[target]]"
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=zlinky_tic"
-          },
-          {
-            "name": "device",
-            "type": "device",
-            "filter": "driver_id=zlinky_tic",
-            "title": {
-              "en": "Device",
-              "fr": "Appareil"
-            }
           },
           {
             "name": "target",
@@ -931,23 +913,14 @@
           "fr": "La couleur d'aujourd'hui devient ..."
         },
         "titleFormatted": {
-          "en": "Today color on [[device]] became [[target]]",
-          "fr": "La couleur d'aujourd'hui sur [[device]] devient [[target]]"
+          "en": "Today color became [[target]]",
+          "fr": "La couleur d'aujourd'hui devient [[target]]"
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=zlinky_tic"
-          },
-          {
-            "name": "device",
-            "type": "device",
-            "filter": "driver_id=zlinky_tic",
-            "title": {
-              "en": "Device",
-              "fr": "Appareil"
-            }
           },
           {
             "name": "target",
@@ -984,23 +957,14 @@
           "fr": "La couleur de demain devient ..."
         },
         "titleFormatted": {
-          "en": "Tomorrow color on [[device]] became [[target]]",
-          "fr": "La couleur de demain sur [[device]] devient [[target]]"
+          "en": "Tomorrow color became [[target]]",
+          "fr": "La couleur de demain devient [[target]]"
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=zlinky_tic"
-          },
-          {
-            "name": "device",
-            "type": "device",
-            "filter": "driver_id=zlinky_tic",
-            "title": {
-              "en": "Device",
-              "fr": "Appareil"
-            }
           },
           {
             "name": "target",
@@ -1039,8 +1003,8 @@
           "fr": "Le tarif change dans les ... minutes"
         },
         "titleFormatted": {
-          "en": "Tariff on [[device]] changes within [[minutes]] minutes",
-          "fr": "Le tarif de [[device]] change dans les [[minutes]] minutes"
+          "en": "Tariff changes within [[minutes]] minutes",
+          "fr": "Le tarif change dans les [[minutes]] minutes"
         },
         "hint": {
           "en": "Standard mode only. Uses the next-day profile sent by the meter, or the schedule learned from previous weeks. False when the next change is unknown.",
@@ -1051,15 +1015,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=zlinky_tic"
-          },
-          {
-            "name": "device",
-            "type": "device",
-            "filter": "driver_id=zlinky_tic",
-            "title": {
-              "en": "Device",
-              "fr": "Appareil"
-            }
           },
           {
             "name": "minutes",
@@ -1085,8 +1040,8 @@
           "fr": "Le prix du kWh actuel est inférieur ou égal à ..."
         },
         "titleFormatted": {
-          "en": "Current kWh price on [[device]] is at most [[price]] €",
-          "fr": "Le prix du kWh actuel de [[device]] est inférieur ou égal à [[price]] €"
+          "en": "Current kWh price is at most [[price]] €",
+          "fr": "Le prix du kWh actuel est inférieur ou égal à [[price]] €"
         },
         "hint": {
           "en": "Uses the price entered for the current index. False when the price is unknown. Useful to start appliances when electricity is cheap, whatever the label of the period.",
@@ -1097,15 +1052,6 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=zlinky_tic"
-          },
-          {
-            "name": "device",
-            "type": "device",
-            "filter": "driver_id=zlinky_tic",
-            "title": {
-              "en": "Device",
-              "fr": "Appareil"
-            }
           },
           {
             "name": "price",
@@ -1130,23 +1076,14 @@
           "fr": "La période est ..."
         },
         "titleFormatted": {
-          "en": "Period on [[device]] is [[target]]",
-          "fr": "La période sur [[device]] est [[target]]"
+          "en": "Period is [[target]]",
+          "fr": "La période est [[target]]"
         },
         "args": [
           {
             "type": "device",
             "name": "device",
             "filter": "driver_id=zlinky_tic"
-          },
-          {
-            "name": "device",
-            "type": "device",
-            "filter": "driver_id=zlinky_tic",
-            "title": {
-              "en": "Device",
-              "fr": "Appareil"
-            }
           },
           {
             "name": "target",
@@ -1217,8 +1154,8 @@
           "fr": "Remettre à zéro le coût du jour"
         },
         "titleFormatted": {
-          "en": "Reset the cost of the day on [[device]]",
-          "fr": "Remettre à zéro le coût du jour sur [[device]]"
+          "en": "Reset the cost of the day",
+          "fr": "Remettre à zéro le coût du jour"
         },
         "args": [
           {

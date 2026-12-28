@@ -43,6 +43,8 @@
     "phase_capability",
     "active_power_capability",
     "estimated_active_power_capability",
+    "meter_power.hp",
+    "meter_power.hc",
     "rms_current_capability",
     "rms_voltage_capability",
     "maximal_intensity_capability",
@@ -66,6 +68,18 @@
       "title": {
         "en": "Imported Energy",
         "fr": "Energie importée"
+      }
+    },
+    "meter_power.hp": {
+      "title": {
+        "en": "Peak hours index",
+        "fr": "Index heures pleines"
+      }
+    },
+    "meter_power.hc": {
+      "title": {
+        "en": "Off-peak hours index",
+        "fr": "Index heures creuses"
       }
     },
     "meter_power.exported": {

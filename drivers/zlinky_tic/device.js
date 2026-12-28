@@ -104,6 +104,8 @@ const CAPABILITY_ORDER = [
   'max_apparent_power_today_capability',
   'max_apparent_power_yesterday_capability',
   'estimated_active_power_capability',
+  'meter_power.hp',
+  'meter_power.hc',
   'debug_capability',
   RESET_DAILY_COST_BUTTON
 ];
@@ -132,6 +134,18 @@ const CAPABILITY_OPTIONS = {
     title: {
       en: 'Exported Energy',
       fr: 'Energie exportée'
+    }
+  },
+  'meter_power.hp': {
+    title: {
+      en: 'Peak hours index',
+      fr: 'Index heures pleines'
+    }
+  },
+  'meter_power.hc': {
+    title: {
+      en: 'Off-peak hours index',
+      fr: 'Index heures creuses'
     }
   },
   'measure_power': {
@@ -1037,6 +1051,9 @@ class Device extends ZigBeeDevice {
       'apparent_power_instant_inject_capability',
       'supplier_tariff_capability',
       'estimated_active_power_capability',
+      // Standard, offre à deux prix: index fournisseur regroupés par prix
+      'meter_power.hp',
+      'meter_power.hc',
       // Historique uniquement (ISOUSC, IMAX, HHPHC): absents ou sans objet en mode standard.
       // PTEC (période): historique, ou standard avec une option HP/HC, Tempo ou EJP.
       'subscribe_intensity_capability',
@@ -1098,6 +1115,12 @@ class Device extends ZigBeeDevice {
       applicable.add('subscribed_power_capability');
       applicable.add('max_apparent_power_today_capability');
       applicable.add('max_apparent_power_yesterday_capability');
+      // Index heures pleines / heures creuses: offre à exactement deux prix saisis, et pas déjà
+      // couverte par les tuiles HP / HC (offre HP/HC à deux index, où EASF01 / EASF02 suffisent)
+      if (Tariff.hasPeakOffPeakSplit(this._layoutSettings()) && !applicable.has('full_hour_capability')) {
+        applicable.add('meter_power.hp');
+        applicable.add('meter_power.hc');
+      }
     } else {
       applicable.add('subscribe_intensity_capability');
       applicable.add('maximal_intensity_capability');
@@ -1855,6 +1878,48 @@ Device.prototype.onSettings = async function({ oldSettings, newSettings, changed
     // Affiche ou retire la tuile « Puissance active estimée » séparée (doublon sinon)
     await this._reapplyLayout();
   }
+  // Prix par index modifiés: les index HP / HC peuvent apparaître, disparaître ou changer
+  if (changedKeys.some(key => key.startsWith('price_index_'))) {
+    // Pendant onSettings, getSettings renvoie encore les anciennes valeurs
+    this._settingsOverride = newSettings;
+    try {
+      await this._reapplyLayout();
+      if (this._lastSupplierIndexes) await this._publishPeakOffPeakIndexes(this._lastSupplierIndexes, newSettings, true);
+    } finally {
+      this._settingsOverride = undefined;
+    }
+  }
+};
+
+// Réglages à utiliser pour la mise en page: pendant onSettings, les nouveaux
+Device.prototype._layoutSettings = function() {
+  if (this._settingsOverride) return this._settingsOverride;
+  return typeof this.getSettings === 'function' ? this.getSettings() : {};
+};
+
+// Publie les index heures pleines / heures creuses (kWh): index fournisseur EASF regroupés par
+// prix (voir Tariff.splitPeakOffPeak). Ce sont des registres du compteur: la répartition reste
+// exacte même si des relevés manquent (redémarrage, coupure Zigbee), contrairement à un cumul
+// selon le tarif en cours. allowDecrease: après un changement de prix, un index peut changer
+// de côté.
+Device.prototype._publishPeakOffPeakIndexes = async function(indexes, settings, allowDecrease = false) {
+  this._lastSupplierIndexes = { ...indexes };
+  if (!this.hasCapability('meter_power.hp') || !this.hasCapability('meter_power.hc')) return;
+  const split = Tariff.splitPeakOffPeak(indexes, settings || this._layoutSettings());
+  if (!split) return;
+  const values = {
+    'meter_power.hp': Math.round(split.hp) / 1000,
+    'meter_power.hc': Math.round(split.hc) / 1000,
+  };
+  for (const [capability, value] of Object.entries(values)) {
+    // Un index ne descend jamais: une valeur plus basse viendrait d'une lecture incomplète
+    const previous = this.getCapabilityValue(capability);
+    if (!allowDecrease && Number.isFinite(previous) && value < previous) continue;
+    if (value !== previous) {
+      await this.setCapabilityValue(capability, value)
+        .catch(e => this.error(`setCapabilityValue(${capability}) failed: ${e && e.message ? e.message : e}`));
+    }
+  }
 };
 
 // Recalcule la mise en page (tuiles affichées) avec les paramètres du dernier prepareMode
@@ -2163,6 +2228,8 @@ Device.prototype._readStandardSupplierIndexes = async function(zclNode, indexes,
     const value = Number(raw[i]);
     if (Number.isFinite(value)) indexes[Tariff.supplierIndexKey(n)] = value;
   });
+
+  await this._publishPeakOffPeakIndexes(indexes);
 
   // Puissance active estimée à partir de la pente de EAST (le Linky n'en transmet pas)
   if (!this._activePowerEstimator) this._activePowerEstimator = new ActivePowerEstimator();
